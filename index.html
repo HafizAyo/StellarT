@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar Trading - The Next Generation Platform</title>
+    <!-- Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate-900 */
+            color: #e2e8f0; /* Slate-200 */
+        }
+        .container-fluid {
+            width: 100%;
+            padding: 1rem;
+        }
+        .stock-card-grid {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+        .tab-button.active {
+            border-bottom: 2px solid #3b82f6; /* Blue-500 */
+            color: #ffffff; /* White */
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        .view-section {
+            display: none;
+        }
+        .view-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 antialiased leading-snug">
+
+    <!-- Header -->
+    <header class="bg-gray-800 shadow-lg py-4 px-6 md:px-12 flex justify-between items-center rounded-b-xl">
+        <div class="flex items-center space-x-4">
+            <div class="text-3xl font-bold text-blue-400">Stellar</div>
+            <nav class="hidden md:flex space-x-6 text-gray-400 font-medium">
+                <button data-view="dashboard-view" class="nav-button hover:text-white transition-colors duration-200 active">Dashboard</button>
+                <button data-view="markets-view" class="nav-button hover:text-white transition-colors duration-200">Markets</button>
+                <button data-view="portfolio-view" class="nav-button hover:text-white transition-colors duration-200">Portfolio</button>
+                <button data-view="research-view" class="nav-button hover:text-white transition-colors duration-200">Research</button>
+                <button data-view="education-view" class="nav-button hover:text-white transition-colors duration-200">Education</button>
+                <button data-view="support-view" class="nav-button hover:text-white transition-colors duration-200">Support</button>
+            </nav>
+        </div>
+        <div class="flex items-center space-x-4">
+            <input type="text" id="search-input" placeholder="Search..." class="w-48 bg-gray-700 text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button class="bg-blue-600 hover:bg-blue-700 transition-colors duration-200 text-white font-semibold py-2 px-4 rounded-lg shadow-md">Sign Out</button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container-fluid mx-auto py-8">
+
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view-section active fade-in">
+            <!-- Portfolio Overview -->
+            <section class="mb-8">
+                <div class="bg-gray-800 p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-semibold mb-6 text-white">Your Portfolio</h2>
+                    <div class="grid md:grid-cols-3 gap-6 text-center">
+                        <div class="bg-gray-700 p-6 rounded-xl shadow-inner">
+                            <p class="text-lg font-medium text-gray-400">Total Value</p>
+                            <p class="text-4xl font-bold mt-2 text-green-400" id="dashboard-portfolio-value">$10,000.00</p>
+                        </div>
+                        <div class="bg-gray-700 p-6 rounded-xl shadow-inner">
+                            <p class="text-lg font-medium text-gray-400">Daily Gain/Loss</p>
+                            <p class="text-4xl font-bold mt-2" id="dashboard-daily-change">$+5.25 (+0.05%)</p>
+                        </div>
+                        <div class="bg-gray-700 p-6 rounded-xl shadow-inner">
+                            <p class="text-lg font-medium text-gray-400">Total Gain/Loss</p>
+                            <p class="text-4xl font-bold mt-2" id="dashboard-total-change">$+100.00 (+1.01%)</p>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h3 class="text-xl font-semibold mb-4 text-white">Holdings</h3>
+                        <table class="min-w-full rounded-xl overflow-hidden bg-gray-700">
+                            <thead class="bg-gray-600">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Stock</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Shares</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Current Price</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Value</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-portfolio-holdings" class="divide-y divide-gray-600">
+                                <!-- Portfolio items will be dynamically inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- News and Research -->
+            <section>
+                <div class="bg-gray-800 p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-semibold mb-6 text-white">Latest News</h2>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="news-feed">
+                        <!-- News articles will be dynamically inserted here -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Markets View -->
+        <div id="markets-view" class="view-section fade-in">
+             <section class="mb-8">
+                <div class="bg-gray-800 p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-semibold mb-6 text-white">Market Watch</h2>
+                    <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 stock-card-grid" id="market-list">
+                        <!-- Stock cards will be dynamically inserted here -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Portfolio View -->
+        <div id="portfolio-view" class="view-section fade-in">
+            <section class="mb-8">
+                <div class="bg-gray-800 p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-semibold mb-6 text-white">Your Portfolio</h2>
+                    <div class="grid md:grid-cols-3 gap-6 text-center">
+                        <div class="bg-gray-700 p-6 rounded-xl shadow-inner">
+                            <p class="text-lg font-medium text-gray-400">Total Value</p>
+                            <p class="text-4xl font-bold mt-2 text-green-400" id="portfolio-portfolio-value">$10,000.00</p>
+                        </div>
+                        <div class="bg-gray-700 p-6 rounded-xl shadow-inner">
+                            <p class="text-lg font-medium text-gray-400">Daily Gain/Loss</p>
+                            <p class="text-4xl font-bold mt-2" id="portfolio-daily-change">$+5.25 (+0.05%)</p>
+                        </div>
+                        <div class="bg-gray-700 p-6 rounded-xl shadow-inner">
+                            <p class="text-lg font-medium text-gray-400">Total Gain/Loss</p>
+                            <p class="text-4xl font-bold mt-2" id="portfolio-total-change">$+100.00 (+1.01%)</p>
+                        </div>
+                    </div>
+
+                    <!-- Portfolio Chart -->
+                    <div class="mt-8">
+                        <h3 class="text-xl font-semibold mb-4 text-white">Portfolio Performance</h3>
+                        <div class="chart-container bg-gray-700 rounded-lg p-4">
+                            <canvas id="portfolio-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="mt-8">
+                        <h3 class="text-xl font-semibold mb-4 text-white">Holdings</h3>
+                        <table class="min-w-full rounded-xl overflow-hidden bg-gray-700">
+                            <thead class="bg-gray-600">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Stock</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Shares</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Current Price</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Value</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="portfolio-portfolio-holdings" class="divide-y divide-gray-600">
+                                <!-- Portfolio items will be dynamically inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-8">
+                        <h3 class="text-xl font-semibold mb-4 text-white">Transaction History</h3>
+                        <table class="min-w-full rounded-xl overflow-hidden bg-gray-700">
+                            <thead class="bg-gray-600">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Type</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Stock</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Quantity</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Price</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transaction-history" class="divide-y divide-gray-600">
+                                <!-- Transactions will be dynamically inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Research View -->
+        <div id="research-view" class="view-section fade-in">
+            <section class="bg-gray-800 p-8 rounded-2xl shadow-lg">
+                <h2 class="text-3xl font-semibold mb-6 text-white">Research & Analysis</h2>
+                <div class="space-y-6" id="research-content">
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-white mb-2">Fundamental Analysis: How to Read a Balance Sheet</h3>
+                        <p class="text-gray-400">Learn to dissect a company's financial health by understanding its assets, liabilities, and shareholder equity.</p>
+                        <a href="#" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">Read more</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-white mb-2">Technical Indicators: A Guide to the MACD</h3>
+                        <p class="text-gray-400">Discover how to use the Moving Average Convergence Divergence (MACD) to identify potential buy and sell signals.</p>
+                        <a href="#" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">Read more</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-white mb-2">Understanding Risk Management for a Stable Portfolio</h3>
+                        <p class="text-gray-400">Essential strategies to minimize potential losses and protect your investments from market volatility.</p>
+                        <a href="#" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">Read more</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-white mb-2">The Power of ETFs: Diversification Made Simple</h3>
+                        <p class="text-gray-400">An in-depth look at Exchange-Traded Funds and how they can be a cornerstone of a modern investment strategy.</p>
+                        <a href="#" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">Read more</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-white mb-2">Global Market Trends: What to Watch in the Coming Year</h3>
+                        <p class="text-gray-400">An overview of major economic indicators and geopolitical factors shaping global investment opportunities.</p>
+                        <a href="#" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">Read more</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Education View -->
+        <div id="education-view" class="view-section fade-in">
+            <section class="bg-gray-800 p-8 rounded-2xl shadow-lg">
+                <h2 class="text-3xl font-semibold mb-6 text-white">Educational Resources</h2>
+                <div class="space-y-6" id="education-content">
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-white mb-2">Lesson 1: What is a Stock?</h3>
+                        <p class="text-gray-400">A beginner's guide to understanding the basics of stocks and why companies issue them.</p>
+                        <a href="#" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">Start lesson</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-white mb-2">Lesson 2: Diversification for Beginners</h3>
+                        <p class="text-400">Learn the importance of not putting all your eggs in one basket and how to build a diversified portfolio.</p>
+                        <a href="#" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">Start lesson</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-white mb-2">Lesson 3: Types of Orders (Market, Limit, Stop)</h3>
+                        <p class="text-gray-400">Explore different ways to place an order and how to use them to manage your entry and exit points.</p>
+                        <a href="#" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">Start lesson</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-white mb-2">Lesson 4: Understanding Advanced Chart Patterns</h3>
+                        <p class="text-gray-400">Dive into more complex technical analysis by learning how to identify key chart patterns like head and shoulders or triangles.</p>
+                        <a href="#" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">Start lesson</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-white mb-2">Lesson 5: Investing for Retirement: A Long-Term View</h3>
+                        <p class="text-gray-400">Learn about tax-advantaged accounts, asset allocation, and strategies for building a strong nest egg.</p>
+                        <a href="#" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">Start lesson</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-white mb-2">Glossary of Trading Terms</h3>
+                        <p class="text-gray-400">A comprehensive list of common terms used in the financial markets, from "bull" to "bear".</p>
+                        <a href="#" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">View glossary</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Support View -->
+        <div id="support-view" class="view-section fade-in">
+            <section class="bg-gray-800 p-8 rounded-2xl shadow-lg">
+                <h2 class="text-3xl font-semibold mb-6 text-white">Contact Support</h2>
+                <p class="text-gray-400 mb-6">If you have any complaints or issues, please fill out the form below. We will address them as soon as possible.</p>
+                <form id="contact-form" class="max-w-xl mx-auto space-y-4">
+                    <div>
+                        <label for="name" class="block text-gray-400 font-medium mb-1">Your Name</label>
+                        <input type="text" id="name" required class="w-full bg-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-gray-400 font-medium mb-1">Email Address</label>
+                        <input type="email" id="email" required class="w-full bg-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="message" class="block text-gray-400 font-medium mb-1">Your Complaint</label>
+                        <textarea id="message" rows="5" required class="w-full bg-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 transition-colors duration-200 text-white font-semibold py-2 px-6 rounded-lg shadow-md">Send Complaint</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+
+        <!-- Stock Detail View (hidden by default) -->
+        <div id="stock-detail-view" class="view-section fade-in hidden">
+            <button onclick="goBackToMarkets()" class="mb-6 flex items-center text-blue-400 hover:text-blue-300 transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+                Back to Markets
+            </button>
+            <div class="bg-gray-800 p-8 rounded-2xl shadow-lg">
+                <div class="flex items-center mb-6 space-x-4">
+                    <h2 id="stock-symbol" class="text-4xl font-bold text-white"></h2>
+                    <span id="stock-name" class="text-xl text-gray-400"></span>
+                </div>
+                <div class="mb-6 flex items-baseline">
+                    <p id="current-price" class="text-6xl font-extrabold text-green-400 mr-4">$150.25</p>
+                    <p id="price-change" class="text-2xl font-medium text-green-400">+2.50 (+1.69%)</p>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="chart-container bg-gray-700 rounded-lg p-4 mb-8">
+                    <canvas id="stock-chart"></canvas>
+                </div>
+
+                <!-- Key Metrics & Trading Panel -->
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Key Metrics -->
+                    <div class="md:col-span-2">
+                        <h3 class="text-xl font-semibold mb-4 text-white">Key Metrics</h3>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div class="bg-gray-700 p-4 rounded-lg shadow-inner">
+                                <p class="text-gray-400">Market Cap</p>
+                                <p id="market-cap" class="font-bold text-lg mt-1">$2.5T</p>
+                            </div>
+                            <div class="bg-gray-700 p-4 rounded-lg shadow-inner">
+                                <p class="text-gray-400">P/E Ratio</p>
+                                <p id="pe-ratio" class="font-bold text-lg mt-1">28.5x</p>
+                            </div>
+                            <div class="bg-gray-700 p-4 rounded-lg shadow-inner">
+                                <p class="text-gray-400">52-Week High</p>
+                                <p id="high-52" class="font-bold text-lg mt-1">$160.00</p>
+                            </div>
+                            <div class="bg-gray-700 p-4 rounded-lg shadow-inner">
+                                <p class="text-gray-400">52-Week Low</p>
+                                <p id="low-52" class="font-bold text-lg mt-1">$110.00</p>
+                            </div>
+                            <div class="bg-gray-700 p-4 rounded-lg shadow-inner">
+                                <p class="text-gray-400">Volume</p>
+                                <p id="volume" class="font-bold text-lg mt-1">1.2M</p>
+                            </div>
+                            <div class="bg-gray-700 p-4 rounded-lg shadow-inner">
+                                <p class="text-gray-400">Dividend Yield</p>
+                                <p id="dividend-yield" class="font-bold text-lg mt-1">0.5%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trading Panel -->
+                    <div class="bg-gray-700 p-6 rounded-2xl shadow-lg">
+                        <h3 class="text-xl font-semibold mb-4 text-white">Trade</h3>
+                        <div class="mb-4">
+                            <label for="trade-quantity" class="block text-sm font-medium text-gray-400 mb-2">Quantity</label>
+                            <input type="number" id="trade-quantity" min="1" value="1" class="w-full bg-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button id="buy-button" class="bg-green-600 hover:bg-green-700 transition-colors duration-200 text-white font-semibold py-3 rounded-lg shadow-md">Buy</button>
+                            <button id="sell-button" class="bg-red-600 hover:bg-red-700 transition-colors duration-200 text-white font-semibold py-3 rounded-lg shadow-md">Sell</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Alert/Modal -->
+        <div id="custom-modal" class="fixed inset-0 bg-black bg-opacity-75 hidden items-center justify-center p-4 z-50">
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-2xl max-w-sm w-full">
+                <h3 id="modal-title" class="text-xl font-semibold mb-4 text-white"></h3>
+                <p id="modal-message" class="text-gray-300 mb-6"></p>
+                <div class="flex justify-end">
+                    <button id="modal-close" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md">OK</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // --- DATA SIMULATION ---
+        const initialFunds = 10000;
+        let portfolio = {
+            cash: initialFunds,
+            holdings: {},
+            history: [{ value: initialFunds, date: new Date().toISOString() }],
+        };
+        let transactions = [];
+
+        const stocks = [
+            { symbol: 'AAPL', name: 'Apple Inc.', price: 175.50, change: 2.15, history: [] },
+            { symbol: 'GOOGL', name: 'Alphabet Inc.', price: 155.20, change: -1.80, history: [] },
+            { symbol: 'MSFT', name: 'Microsoft Corp.', price: 420.75, change: 3.50, history: [] },
+            { symbol: 'AMZN', name: 'Amazon.com Inc.', price: 185.10, change: 0.95, history: [] },
+            { symbol: 'TSLA', name: 'Tesla Inc.', price: 210.00, change: -5.00, history: [] },
+            { symbol: 'NVDA', name: 'NVIDIA Corp.', price: 950.80, change: 10.20, history: [] },
+            { symbol: 'JPM', name: 'JPMorgan Chase & Co.', price: 190.45, change: 1.10, history: [] },
+            { symbol: 'V', name: 'Visa Inc.', price: 275.60, change: 2.80, history: [] },
+            { symbol: 'XOM', name: 'Exxon Mobil Corp.', price: 115.30, change: -0.75, history: [] },
+            { symbol: 'UNH', name: 'UnitedHealth Group', price: 510.90, change: 4.10, history: [] },
+            { symbol: 'PG', name: 'Procter & Gamble Co.', price: 165.20, change: 0.55, history: [] },
+            { symbol: 'KO', name: 'The Coca-Cola Company', price: 62.80, change: 0.30, history: [] },
+            { symbol: 'META', name: 'Meta Platforms, Inc.', price: 320.45, change: 5.10, history: [] },
+            { symbol: 'NFLX', name: 'Netflix, Inc.', price: 610.70, change: -8.50, history: [] },
+            { symbol: 'DIS', name: 'The Walt Disney Company', price: 105.90, change: 0.75, history: [] },
+            { symbol: 'HD', name: 'The Home Depot, Inc.', price: 345.50, change: 3.20, history: [] },
+            { symbol: 'INTC', name: 'Intel Corporation', price: 52.80, change: -0.90, history: [] },
+            { symbol: 'AMD', name: 'Advanced Micro Devices, Inc.', price: 165.20, change: 1.80, history: [] },
+            { symbol: 'TSM', name: 'Taiwan Semiconductor', price: 125.10, change: 2.30, history: [] },
+            { symbol: 'SBUX', name: 'Starbucks Corporation', price: 98.75, change: -1.25, history: [] },
+            { symbol: 'BA', name: 'The Boeing Company', price: 215.60, change: -3.50, history: [] },
+            { symbol: 'JNJ', name: 'Johnson & Johnson', price: 172.40, change: 0.60, history: [] },
+            { symbol: 'PEP', name: 'PepsiCo, Inc.', price: 180.90, change: 1.20, history: [] },
+            { symbol: 'NKE', name: 'NIKE, Inc.', price: 110.15, change: -1.55, history: [] },
+        ];
+
+        // Generate mock history for charts
+        stocks.forEach(stock => {
+            let startPrice = stock.price - (Math.random() * 20);
+            for (let i = 0; i < 50; i++) {
+                startPrice += (Math.random() - 0.5) * 2;
+                stock.history.push(parseFloat(startPrice.toFixed(2)));
+            }
+        });
+
+        const news = [
+            { title: "Tech Stocks Surge Amidst AI Revolution", source: "Financial Digest", date: "Sept 1, 2025" },
+            { title: "Market Analysts Predict a Bullish Quarter for S&P 500", source: "Global Finance News", date: "Aug 30, 2025" },
+            { title: "Energy Sector Remains Volatile Due to Global Tensions", source: "Market Watch", date: "Aug 29, 2025" },
+        ];
+
+        // --- UI ELEMENTS AND STATE ---
+        const marketList = document.getElementById('market-list');
+        const searchInput = document.getElementById('search-input');
+        const views = document.querySelectorAll('.view-section');
+        const navButtons = document.querySelectorAll('.nav-button');
+        
+        // Modal elements
+        const customModal = document.getElementById('custom-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalCloseBtn = document.getElementById('modal-close');
+
+        // Chart instances
+        let stockChart;
+        let portfolioChart;
+
+        // --- FUNCTIONS ---
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+        }
+
+        function showCustomModal(title, message) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            customModal.classList.remove('hidden');
+            customModal.classList.add('flex');
+        }
+
+        modalCloseBtn.addEventListener('click', () => {
+            customModal.classList.add('hidden');
+            customModal.classList.remove('flex');
+        });
+
+        function showView(viewId) {
+            views.forEach(view => {
+                if (view.id === viewId) {
+                    view.classList.add('active');
+                } else {
+                    view.classList.remove('active');
+                }
+            });
+            navButtons.forEach(button => {
+                if (button.dataset.view === viewId) {
+                    button.classList.add('active');
+                } else {
+                    button.classList.remove('active');
+                }
+            });
+            // Re-render views when they become active
+            if (viewId === 'markets-view') {
+                renderStockCards(stocks);
+            }
+            if (viewId === 'dashboard-view' || viewId === 'portfolio-view') {
+                updatePortfolio();
+            }
+        }
+
+        function renderStockCards(filteredStocks) {
+            marketList.innerHTML = '';
+            if (filteredStocks.length === 0) {
+                marketList.innerHTML = '<p class="col-span-full text-center text-gray-400">No stocks found. Try a different search term.</p>';
+                return;
+            }
+
+            filteredStocks.forEach(stock => {
+                const changeClass = stock.change >= 0 ? 'text-green-400' : 'text-red-400';
+                const cardHtml = `
+                    <div onclick="showStockDetail('${stock.symbol}')" class="bg-gray-700 p-6 rounded-2xl shadow-md hover:shadow-xl hover:scale-105 transition-all duration-300 transform cursor-pointer">
+                        <h3 class="text-xl font-bold text-white mb-1">${stock.symbol}</h3>
+                        <p class="text-sm text-gray-400 mb-4">${stock.name}</p>
+                        <p class="text-3xl font-semibold mb-2">${formatCurrency(stock.price)}</p>
+                        <p class="text-lg font-medium ${changeClass}">${stock.change >= 0 ? '+' : ''}${stock.change.toFixed(2)} (${((stock.change / (stock.price - stock.change)) * 100).toFixed(2)}%)</p>
+                    </div>
+                `;
+                marketList.innerHTML += cardHtml;
+            });
+        }
+
+        function updatePortfolio() {
+            const dashboardHoldings = document.getElementById('dashboard-portfolio-holdings');
+            const portfolioHoldings = document.getElementById('portfolio-portfolio-holdings');
+
+            [dashboardHoldings, portfolioHoldings].forEach(elem => elem.innerHTML = '');
+
+            let totalValue = portfolio.cash;
+            let totalGainLoss = 0;
+            let dailyGainLoss = 0;
+            const portfolioHistory = [...portfolio.history];
+
+            for (const symbol in portfolio.holdings) {
+                const holding = portfolio.holdings[symbol];
+                if (holding.shares > 0) {
+                    const stock = stocks.find(s => s.symbol === symbol);
+                    if (stock) {
+                        const currentValue = holding.shares * stock.price;
+                        const initialValue = holding.shares * holding.avgPrice;
+                        const gainLoss = currentValue - initialValue;
+                        totalValue += currentValue;
+                        totalGainLoss += gainLoss;
+                        
+                        const dailyChangeValue = holding.shares * stock.change;
+                        dailyGainLoss += dailyChangeValue;
+
+                        const gainLossClass = gainLoss >= 0 ? 'text-green-400' : 'text-red-400';
+                        const holdingHtml = `
+                            <tr class="hover:bg-gray-600 transition-colors duration-200">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="font-medium text-white">${stock.symbol}</div>
+                                    <div class="text-sm text-gray-400">${stock.name}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">${holding.shares}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">${formatCurrency(stock.price)}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">${formatCurrency(currentValue)}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right">
+                                    <button onclick="showStockDetail('${stock.symbol}')" class="text-blue-400 hover:text-blue-300 font-medium mr-2">Trade</button>
+                                </td>
+                            </tr>
+                        `;
+                        [dashboardHoldings, portfolioHoldings].forEach(elem => elem.innerHTML += holdingHtml);
+                    }
+                }
+            }
+
+            // Update portfolio history with current value
+            const now = new Date();
+            if (portfolioHistory.length > 0 && now - new Date(portfolioHistory[portfolioHistory.length - 1].date) > 300000) {
+                 portfolioHistory.push({ value: totalValue, date: now.toISOString() });
+            }
+
+            // Update all portfolio value displays
+            const dailyChangeClass = dailyGainLoss >= 0 ? 'text-green-400' : 'text-red-400';
+            const totalChangeClass = totalGainLoss >= 0 ? 'text-green-400' : 'text-red-400';
+            
+            document.getElementById('dashboard-portfolio-value').textContent = formatCurrency(totalValue);
+            document.getElementById('portfolio-portfolio-value').textContent = formatCurrency(totalValue);
+
+            const dailyChangeText = `${dailyGainLoss >= 0 ? '+' : ''}${formatCurrency(dailyGainLoss)} (${((dailyGainLoss / (totalValue - dailyGainLoss)) * 100).toFixed(2)}%)`;
+            document.getElementById('dashboard-daily-change').textContent = dailyChangeText;
+            document.getElementById('portfolio-daily-change').textContent = dailyChangeText;
+            document.getElementById('dashboard-daily-change').classList.remove('text-green-400', 'text-red-400');
+            document.getElementById('dashboard-daily-change').classList.add(dailyChangeClass);
+            document.getElementById('portfolio-daily-change').classList.remove('text-green-400', 'text-red-400');
+            document.getElementById('portfolio-daily-change').classList.add(dailyChangeClass);
+            
+            const totalChangeText = `${totalGainLoss >= 0 ? '+' : ''}${formatCurrency(totalGainLoss)} (${((totalGainLoss / (totalValue - totalGainLoss)) * 100).toFixed(2)}%)`;
+            document.getElementById('dashboard-total-change').textContent = totalChangeText;
+            document.getElementById('portfolio-total-change').textContent = totalChangeText;
+            document.getElementById('dashboard-total-change').classList.remove('text-green-400', 'text-red-400');
+            document.getElementById('dashboard-total-change').classList.add(totalChangeClass);
+            document.getElementById('portfolio-total-change').classList.remove('text-green-400', 'text-red-400');
+            document.getElementById('portfolio-total-change').classList.add(totalChangeClass);
+            
+            // Render the portfolio chart
+            renderPortfolioChart(portfolioHistory);
+            renderTransactionHistory();
+        }
+
+        function renderPortfolioChart(history) {
+            if (portfolioChart) {
+                portfolioChart.destroy();
+            }
+            const ctx = document.getElementById('portfolio-chart').getContext('2d');
+            portfolioChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: history.map(h => new Date(h.date).toLocaleDateString()),
+                    datasets: [{
+                        label: 'Portfolio Value',
+                        data: history.map(h => h.value),
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        tension: 0.3,
+                        fill: true,
+                        borderWidth: 2,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#3b82f6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            grid: {
+                                color: '#4b5563',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#9ca3af'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: '#4b5563',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#9ca3af',
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderTransactionHistory() {
+            const transactionHistoryTable = document.getElementById('transaction-history');
+            transactionHistoryTable.innerHTML = '';
+            transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            transactions.forEach(transaction => {
+                const typeClass = transaction.type === 'buy' ? 'text-green-400' : 'text-red-400';
+                const rowHtml = `
+                    <tr class="hover:bg-gray-600 transition-colors duration-200">
+                        <td class="px-6 py-4 whitespace-nowrap font-bold ${typeClass}">${transaction.type.toUpperCase()}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${transaction.symbol}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${transaction.quantity}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${formatCurrency(transaction.price)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${new Date(transaction.date).toLocaleString()}</td>
+                    </tr>
+                `;
+                transactionHistoryTable.innerHTML += rowHtml;
+            });
+        }
+
+        function renderNewsFeed(filteredNews) {
+            const newsFeed = document.getElementById('news-feed');
+            newsFeed.innerHTML = '';
+            filteredNews.forEach(article => {
+                const newsHtml = `
+                    <div class="bg-gray-700 p-6 rounded-2xl shadow-md">
+                        <h4 class="text-lg font-semibold text-white mb-2">${article.title}</h4>
+                        <p class="text-sm text-gray-400 mb-1">Source: ${article.source}</p>
+                        <p class="text-sm text-gray-400">${article.date}</p>
+                    </div>
+                `;
+                newsFeed.innerHTML += newsHtml;
+            });
+        }
+
+        function showStockDetail(symbol) {
+            showView('stock-detail-view');
+            
+            const stock = stocks.find(s => s.symbol === symbol);
+            if (stock) {
+                // Update UI with stock details
+                document.getElementById('stock-symbol').textContent = stock.symbol;
+                document.getElementById('stock-name').textContent = stock.name;
+                
+                const priceChangeClass = stock.change >= 0 ? 'text-green-400' : 'text-red-400';
+                document.getElementById('current-price').textContent = formatCurrency(stock.price);
+                document.getElementById('current-price').classList.remove('text-green-400', 'text-red-400');
+                document.getElementById('current-price').classList.add(priceChangeClass);
+
+                document.getElementById('price-change').textContent = `${stock.change >= 0 ? '+' : ''}${stock.change.toFixed(2)} (${((stock.change / (stock.price - stock.change)) * 100).toFixed(2)}%)`;
+                document.getElementById('price-change').classList.remove('text-green-400', 'text-red-400');
+                document.getElementById('price-change').classList.add(priceChangeClass);
+
+                // Populate mock metrics
+                document.getElementById('market-cap').textContent = '$' + (Math.random() * 5 + 1).toFixed(1) + 'T';
+                document.getElementById('pe-ratio').textContent = (Math.random() * 30 + 15).toFixed(1) + 'x';
+                document.getElementById('high-52').textContent = formatCurrency(stock.price + Math.random() * 10 + 5);
+                document.getElementById('low-52').textContent = formatCurrency(stock.price - Math.random() * 10 - 5);
+                document.getElementById('volume').textContent = (Math.random() * 2 + 1).toFixed(1) + 'M';
+                document.getElementById('dividend-yield').textContent = (Math.random() * 2).toFixed(1) + '%';
+                
+                // Render chart
+                if (stockChart) {
+                    stockChart.destroy();
+                }
+                const ctx = document.getElementById('stock-chart').getContext('2d');
+                stockChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({ length: stock.history.length }, (_, i) => i + 1),
+                        datasets: [{
+                            label: `${stock.symbol} Price`,
+                            data: stock.history,
+                            borderColor: '#3b82f6', // Blue-500
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            tension: 0.3,
+                            fill: true,
+                            borderWidth: 2,
+                            pointRadius: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                display: false
+                            },
+                            y: {
+                                grid: {
+                                    color: '#4b5563', // Gray-600
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#9ca3af' // Gray-400
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Set up Buy/Sell buttons
+                const buyBtn = document.getElementById('buy-button');
+                const sellBtn = document.getElementById('sell-button');
+                const tradeQuantity = document.getElementById('trade-quantity');
+
+                buyBtn.onclick = () => handleTrade(symbol, 'buy', parseInt(tradeQuantity.value));
+                sellBtn.onclick = () => handleTrade(symbol, 'sell', parseInt(tradeQuantity.value));
+            }
+        }
+
+        function goBackToMarkets() {
+            showView('markets-view');
+        }
+
+        /**
+         * Handles the trading logic for buying or selling a stock.
+         * This function updates the simulated portfolio and transaction history.
+         * @param {string} symbol The stock symbol (e.g., 'AAPL').
+         * @param {string} type The trade type ('buy' or 'sell').
+         * @param {number} quantity The number of shares to trade.
+         */
+        function handleTrade(symbol, type, quantity) {
+            const stock = stocks.find(s => s.symbol === symbol);
+            if (!stock || quantity <= 0 || isNaN(quantity)) {
+                showCustomModal('Invalid Trade', 'Please enter a valid quantity.');
+                return;
+            }
+
+            const totalCost = stock.price * quantity;
+            const currentHolding = portfolio.holdings[symbol] || { shares: 0, avgPrice: 0 };
+
+            if (type === 'buy') {
+                if (portfolio.cash >= totalCost) {
+                    const newTotalShares = currentHolding.shares + quantity;
+                    const newTotalCost = (currentHolding.shares * currentHolding.avgPrice) + totalCost;
+                    
+                    portfolio.cash -= totalCost;
+                    portfolio.holdings[symbol] = {
+                        shares: newTotalShares,
+                        avgPrice: newTotalCost / newTotalShares
+                    };
+                    transactions.push({ type: 'buy', symbol: symbol, quantity: quantity, price: stock.price, date: new Date().toISOString() });
+                    showCustomModal('Success', `Successfully bought ${quantity} shares of ${symbol} for ${formatCurrency(totalCost)}.`);
+                } else {
+                    showCustomModal('Insufficient Funds', 'You do not have enough cash to complete this purchase.');
+                }
+            } else if (type === 'sell') {
+                if (currentHolding.shares >= quantity) {
+                    portfolio.cash += totalCost;
+                    portfolio.holdings[symbol].shares -= quantity;
+                    if (portfolio.holdings[symbol].shares === 0) {
+                        delete portfolio.holdings[symbol];
+                    }
+                    transactions.push({ type: 'sell', symbol: symbol, quantity: quantity, price: stock.price, date: new Date().toISOString() });
+                    showCustomModal('Success', `Successfully sold ${quantity} shares of ${symbol} for ${formatCurrency(totalCost)}.`);
+                } else {
+                    showCustomModal('Insufficient Holdings', `You only own ${currentHolding.shares} shares of ${symbol}.`);
+                }
+            }
+            updatePortfolio();
+        }
+
+        function handleSearch(searchTerm) {
+            const lowerCaseTerm = searchTerm.toLowerCase();
+
+            // Filter stocks for markets view
+            const filteredStocks = stocks.filter(stock => 
+                stock.symbol.toLowerCase().includes(lowerCaseTerm) || 
+                stock.name.toLowerCase().includes(lowerCaseTerm)
+            );
+            renderStockCards(filteredStocks);
+            
+            // Filter news for dashboard
+            const filteredNews = news.filter(article =>
+                article.title.toLowerCase().includes(lowerCaseTerm)
+            );
+            renderNewsFeed(filteredNews);
+
+            // Filter education articles
+            document.querySelectorAll('#education-content > div').forEach(article => {
+                const title = article.querySelector('h3').textContent.toLowerCase();
+                const visible = title.includes(lowerCaseTerm);
+                article.style.display = visible ? 'block' : 'none';
+            });
+             // Filter research articles
+            document.querySelectorAll('#research-content > div').forEach(article => {
+                const title = article.querySelector('h3').textContent.toLowerCase();
+                const visible = title.includes(lowerCaseTerm);
+                article.style.display = visible ? 'block' : 'none';
+            });
+        }
+
+        // --- EVENT LISTENERS ---
+        searchInput.addEventListener('input', (e) => {
+            handleSearch(e.target.value);
+        });
+
+        document.querySelectorAll('.nav-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const viewId = e.target.dataset.view;
+                showView(viewId);
+            });
+        });
+
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            // In a real-world application, this is where you would send the data to a server.
+            // A server-side script is required to process the form data and send an email.
+            // This is a front-end only prototype, so we'll just show a success message.
+            const email = document.getElementById('email').value;
+            showCustomModal('Complaint Sent', `Thank you for your feedback! Your complaint has been submitted. We'll get back to you at ${email} shortly.`);
+            e.target.reset();
+        });
+
+        // Initial rendering
+        document.addEventListener('DOMContentLoaded', () => {
+            updatePortfolio();
+            renderStockCards(stocks);
+            renderNewsFeed(news);
+            showView('dashboard-view');
+        });
+
+    </script>
+</body>
+</html>
